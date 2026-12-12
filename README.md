@@ -28,7 +28,7 @@ This contract separates **financial/state consensus** from **human-readable revi
 
 1. **`gl.eq_principle.strict_eq` (Structured PR Verdict)**
    - Validators fetch the live canonical GitHub PR page `https://github.com/{repo_slug}/pull/{pr_number}` via `gl.nondet.web.render(pr_url, mode="text")` and evaluate it using `gl.nondet.exec_prompt(..., response_format="json")`.
-   - The verdict is normalized into a fixed categorical schema (`verdict` ∈ `{"APPROVED", "CHANGES_REQUESTED", "REJECTED"}`, `pr_merged`, `criteria_satisfied`, `confidence`) so validators achieve exact deterministic agreement before fulfilling a bounty or crediting `TreeMap[Address, u256]` reputation points.
+   - The classification is normalized by `_parse_pr_outcome` into a single canonical `outcome` enum (`approved_merged`, `approved_open`, `changes_requested_unmerged`, `changes_requested_scope`, `rejected`). Every stored verdict and fulfillment field (`verdict`, `pr_merged`, `criteria_satisfied`, bounty status, winner, and `TreeMap[Address, u256]` reputation points) is derived deterministically solely from that `strict_eq`-verified `outcome` via `OUTCOME_SPEC`—leaving zero unvalidated leader fields.
 
 2. **`gl.eq_principle.prompt_non_comparative` (Review Summary)**
    - Generates a concise 2-sentence review note explaining the verdict.
@@ -37,7 +37,8 @@ This contract separates **financial/state consensus** from **human-readable revi
 ## Security & Robustness Highlights
 
 - **Deterministic Canonical GitHub URLs:** Contributors pass only an integer `pr_number`; the contract builds `https://github.com/{repo_slug}/pull/{pr_number}` deterministically from the maintainer-validated `owner/repo` slug (`^[A-Za-z0-9_.-]{1,64}/[A-Za-z0-9_.-]{1,100}$`), eliminating SSRF and phishing URLs.
-- **Deterministic Merge Gate:** When `require_merged=True`, `_parse_pr_verdict` enforces that unmerged PRs can never resolve to `APPROVED`, downgrading them to `CHANGES_REQUESTED` in deterministic Python code.
+- **Deterministic Merge Gate:** When `require_merged=True`, `_parse_pr_outcome` (and post-consensus invariant check) enforces that unmerged PRs (`approved_open`) deterministically downgrade to `changes_requested_unmerged` (`CHANGES_REQUESTED`).
+- **Retry-Safe Fetch Handling:** Empty/unreachable GitHub page fetches revert (`UserError`) so transient fetch errors keep the submission `PENDING` rather than permanently rejecting it.
 - **Prompt-Injection Isolation:** Live GitHub PR text and contributor notes are JSON-encoded (`json.dumps`) inside explicit untrusted-data boundaries.
 - **Duplicate PR & Submission-Cap Protection:** Blocks duplicate `(bounty_id, pr_number)` submissions and enforces `max_submissions` per bounty.
 - **Strict GenVM Storage Isolation:** Zero `self.*` storage reads or mutations inside non-deterministic closures; uses `Address`, `u256`, and `TreeMap`.
