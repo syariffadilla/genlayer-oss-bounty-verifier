@@ -65,6 +65,15 @@ This contract separates **financial/state consensus** from **human-readable revi
    - **Step 4 (Read Views):**
      - Call `get_submission(1)`, `get_bounty(1)`, `get_contributor_points("<contributor_address>")`, and `get_protocol_stats()`.
 
+## Live GenLayer Studio Deployment & Verified Transactions
+
+- **Live-Tested Contract (Studio):** [`0xdC0e5fAD3362D94E624CC4Acd23E9F1096afbfAf`](https://explorer-studio.genlayer.com/address/0xdC0e5fAD3362D94E624CC4Acd23E9F1096afbfAf)
+- **Full-Consensus Deployment (Studio):** [`0x943128eff3D8102575e57a13ce4210F07E7F5028`](https://explorer-studio.genlayer.com/address/0x943128eff3D8102575e57a13ce4210F07E7F5028)
+- **End-to-End Finalized Transactions:**
+  - `create_bounty`: [`0xafb19adb...34b20ff69`](https://explorer-studio.genlayer.com/tx/0xafb19adb198f50bedd8763a5c55969cf150047ba17708ac38b6186834b20ff69)
+  - `submit_pr(1, 1)`: [`0x951ce3af...20b41fe25`](https://explorer-studio.genlayer.com/tx/0x951ce3af2f02cad8321f3c632539a5b2767909096a928fa653a148b20b41fe25)
+  - `evaluate_submission(1)` (`EVALUATED`, `REJECTED` on unmerged PR): [`0xe777fa42...b02344a96`](https://explorer-studio.genlayer.com/tx/0xe777fa42f4aec6e136e780f74e42eea83601758e6cd28d47f1ce0f7b02344a96)
+
 ## Running Offline Unit Tests
 
 ```bash
